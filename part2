@@ -1,0 +1,50 @@
+1. Start a New Test (Prompt + Mode)
+Click New Test in the top bar and pick the suite (e.g., Citrix Smoke Tests).
+
+Enter a short goal prompt describing what the test should prove (e.g., "Open DOORS Classic, navigate to the test module, and verify the read-only dialog appears").
+
+Pick your starting mode in the top-bar toggle:
+
+Record Mode (fastest for a brand-new flow you already know how to click through).
+
+Run / Teach Mode (best when you want the runner to step through existing cached actions and pause only when it hits a new screen).
+
+2. Perform the Flow Once (Record Mode)
+Manually connect to your dev Citrix session, then hit Start Recording in the workbench.
+
+Perform the task normally inside Notepad, DOORS Classic, JT2go, or Cameo.
+
+While you work, your C# / .NET worker passively captures each interaction and stores two separate things:
+
+Intent (what you meant to do: assert_window, hotkey, click_anchor, type_text, wait_ocr_or_pixel).
+
+Binding (how to find it later: uia_attrs, bbox, cropped template_png anchor, and screen_hash).
+
+Hit Stop when you finish.
+
+3. Parameterize & Clean Up (Variables Drawer)
+The workbench populates the Actions Timeline on the left with every captured step.
+
+Any step where you typed text is automatically flagged so you can swap raw values (passwords, module names, test strings) for runtime placeholders like {{module_name}} or {{password}} in the Variables Drawer—keeping sensitive data out of your saved test.
+
+If a step recorded a noisy extra click, delete just that row without disturbing the rest of the sequence.
+
+4. First Verification Run (Self-Healing via Click-to-Teach)
+Switch the top-bar toggle to Run and hit ⌘Enter.
+
+Every step with a strong match (confidence >= 0.85) executes deterministically with zero LLM calls and lights up green in the timeline and horizontal scrubber.
+
+If a screen shifts or an app like Cameo or JT2go doesn't expose a reliable UIA element, LangGraph hits interrupt() and pauses:
+
+The Viewport Canvas frames the screenshot in amber with a crosshair cursor.
+
+Click directly on the target in the screenshot (or type a short command like "press Ctrl+F").
+
+Keep Save to cache checked and hit Enter to resume.
+
+Behind the scenes, the worker resolves that click into a fresh UIA fingerprint / cropped image anchor, saves it to your replay cache, and keeps going.
+
+5. Save & Reuse for Test Variations
+Once the run finishes green, the verified flow is stored as a YAML/JSON template—not a brittle, one-off AI script.
+
+To create edge-case tests next week (e.g., slow-loading modal, missing file, read-only DOORS module), you just duplicate the template, swap the {{variables}} or add a single wait_ocr_or_pixel / assert_window checkpoint, and run it—reusing all the working bindings you already taught.
